@@ -2,17 +2,25 @@ import numpy as np
 from dtaidistance import dtw
 from sklearn.model_selection import ParameterGrid
 from global_data import *
+import pickle
+
+def FilterPredictionSpecific(videos, dfl, gtl, TIMESERIES, **settings):
+
+
+    video_filtered=[]
+    for i in range(len(TIMESERIES)): #21 videos
+        df = dfl[i]
+        gt = gtl[i]
+        res=FilterPipeline(-1,i,-1,-1,df.iloc[:,3],np.array(videos[i],dtype="object"),gt,settings["maj_margin"],settings["maj_thre"],settings["zone_margin"],settings["del_margin"],settings["dtw_threshold"])
+        video_filtered.append(res)
+    
+    with open("../collection_models_prediction_filtered.pkl", "wb") as f:
+        pickle.dump(video_filtered, f)
+
 
 def FilterPrediction(modelpred, dfl, gtl, TIMESERIES):
     #Filtering part for all prediction from all 20 models
     #gridsearch params for our filtering part
-    param_grid = {
-        "maj_margin": [80,100,120],
-        "maj_thre": [1,2,3],
-        "zone_margin":[80,100,120],
-        "del_margin": [80,100,120],
-        "dtw_threshold":[80,100,120]
-    }
 
     #for each model, for each params,
     # compute for each video the filtering
@@ -20,12 +28,12 @@ def FilterPrediction(modelpred, dfl, gtl, TIMESERIES):
     model_res=[]
     for model_id,model in enumerate(modelpred): #20 models predictions
         param_value=[]
-        for p_idx,params in enumerate(ParameterGrid(param_grid)): #243 param_grid combination
+        for p_idx,params in enumerate(ParameterGrid(PARAM_GRID)): #243 param_grid combination
             video=[]
             for i in range(len(TIMESERIES)): #21 videos
                 df = dfl[i]
                 gt = gtl[i]
-                res=FilterPipeline(model_id,i,p_idx,len(ParameterGrid(param_grid)),df.iloc[:,3],np.array(model[i],dtype="object"),gt,params["maj_margin"],params["maj_thre"],params["zone_margin"],params["del_margin"],params["dtw_threshold"])
+                res=FilterPipeline(model_id,i,p_idx,len(ParameterGrid(PARAM_GRID)),df.iloc[:,3],np.array(model[i],dtype="object"),gt,params["maj_margin"],params["maj_thre"],params["zone_margin"],params["del_margin"],params["dtw_threshold"])
                 video.append(res)
         
             param_value.append(video)
@@ -33,8 +41,8 @@ def FilterPrediction(modelpred, dfl, gtl, TIMESERIES):
 
     # COMMENTED TO AVOID OVERWRITE LOCAL FILES
     # save the filtered prediction in local
-    #with open("../collection_models_prediction_filtered.pkl", "wb") as f:
-    #    pickle.dump(model_res, f)
+    with open("../collection_models_prediction_filtered.pkl", "wb") as f:
+        pickle.dump(model_res, f)
     
 
 
