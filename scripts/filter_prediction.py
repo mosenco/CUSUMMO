@@ -9,12 +9,12 @@ def FilterPredictionSpecific(videos, dfl, gtl, TIMESERIES, **settings):
 
     video_filtered=[]
     for i in range(len(TIMESERIES)): #21 videos
-        df = dfl[i]
+        df = dfl[i] #98 features
         gt = gtl[i]
         res=FilterPipeline(-1,i,-1,-1,df.iloc[:,3],np.array(videos[i],dtype="object"),gt,settings["maj_margin"],settings["maj_thre"],settings["zone_margin"],settings["del_margin"],settings["dtw_threshold"])
         video_filtered.append(res)
     
-    with open("../collection_models_prediction_filtered.pkl", "wb") as f:
+    with open("prod_collection_models_prediction_filtered_specific.pkl", "wb") as f:
         pickle.dump(video_filtered, f)
 
 
@@ -41,7 +41,7 @@ def FilterPrediction(modelpred, dfl, gtl, TIMESERIES):
 
     # COMMENTED TO AVOID OVERWRITE LOCAL FILES
     # save the filtered prediction in local
-    with open("../collection_models_prediction_filtered.pkl", "wb") as f:
+    with open("prod_collection_models_prediction_filtered.pkl", "wb") as f:
         pickle.dump(model_res, f)
     
 
@@ -117,59 +117,6 @@ def IgnoreZone(idx, cpraw, gt, margin):
         remove |= m
 
     return cp[~remove]
-
-def IgnoreZoneOld(idx,cpraw,gt,margin):
-    cp = cpraw.tolist()
-    if idx == 0: #cora1
-        for i in range(len(cp)-1, -1, -1):
-            #if cp[i] > 3944.7118557910376+100 and cp[i] < 5911.693516853054-100 or cp[i] > 12845.0+100:
-            if cp[i] > gt[18]+margin and cp[i] < gt[19]-margin or cp[i]> gt[-1]+margin:
-                cp.pop(i)
-        
-    elif idx == 1: #cora4_05
-        for i in range(len(cp)-1, -1, -1):
-            #if cp[i]< 969.6180827886711-100 and cp[i] > 13125.469063180826+100:
-            if cp[i] < gt[0]-margin or cp[i] > gt[-1]+margin:
-                cp.pop(i)
-
-    elif idx == 2: #cora4_08
-        for i in range(len(cp)-1, -1, -1):
-            #if cp[i] > 2874.607407407407+100 and cp[i] < 4016.935849056604-100:
-            if cp[i] > gt[-2]+margin and cp[i] < gt[-1]-margin or cp[i] < gt[0]-margin:
-                cp.pop(i)
-
-    elif idx == 4: #cora14
-        for i in range(len(cp)-1,-1,-1):
-            if cp[i] < gt[0] - margin:
-                cp.pop(i)
-
-    elif idx == 5: #marianne7
-        for i in range(len(cp)-1, -1, -1):
-            if cp[i] < gt[0] - margin:
-                cp.pop(i)
-
-    elif idx == 17: #muriel18
-        for i in range(len(cp)-1, -1, -1):
-            #if cp[i] > 180.03455207940698+100 and cp[i] < 1227.051137077522-100 or cp[i] > 5865.505591154668+100:
-            if cp[i] > gt[0]+margin and cp[i] < gt[1]-margin or cp[i] > gt[-1]+margin:
-                cp.pop(i)
-
-    elif idx == 18: #muriel26
-        for i in range(len(cp)-1, -1, -1):
-            #if cp[i] > 138.33224102186853+100 and cp[i] < 3677.231833076974-100:
-            if cp[i] > gt[0]+margin and cp[i] < gt[1]-margin:
-                cp.pop(i)
-
-    elif idx == 21: #muriel30
-        for i in range(len(cp)-1, -1, -1):
-            #if cp[i] > 8187.634803581529+100:
-            if cp[i] > gt[26]+margin and cp[i] < gt[27]-margin or cp[i] > gt[-1]+margin:
-                cp.pop(i)
-
-    else:
-        pass
-        #print("error IgnoreZone()")
-    return np.array(cp)
 
 def DelNear(arr,range):
     i = 0

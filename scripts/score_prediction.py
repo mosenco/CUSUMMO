@@ -26,7 +26,7 @@ def ScoreLOVO(f1_models, TIMESERIES):
         scores.append(f1_models[best_model][best_param][video_idx])
         chosen.append((best_model, best_param))
 
-    return statistics.mean(scores), statistics.stdev(scores), chosen
+    return statistics.mean(scores), statistics.stdev(scores), scores, chosen
 
 def ScoreLODO(f1_models, TIMESERIES):
     groups = {
@@ -199,3 +199,12 @@ def CreateF1Table(models,gtl,TIMESERIES,margin):
             f1_param.append(f1_videos)
         f1_models.append(f1_param)
     return f1_models
+
+def ComputeF1Specific(dfl, gtl, TIMESERIES, margin):
+    f1_videos = []
+    for video_idx in range(len(TIMESERIES)):
+        df = dfl[video_idx]
+        gt = gtl[video_idx]
+        precision, recall, f1, counts = EvaluateF1ScoreMargin(gt, df, margin)
+        f1_videos.append(f1)
+    return f1_videos  

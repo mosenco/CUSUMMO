@@ -24,8 +24,8 @@ def GeneratePredictionSpecific(TIMESERIES, FEATURES, GROUNDTRUTH, **settings):
     # To compute just once, and have it already on file. uncomment only if needed.
 
     # SAVE PREDICTIONS ON FILE
-    # save prediction of [20][21][98] = [param][video][feature]
-    with open("../prod_cpsl_specific"+".pkl", "wb") as f:
+    # save prediction of [21][98] = [video][feature]
+    with open("prod_cpsl_specific.pkl", "wb") as f:
         pickle.dump(cpsl, f)
 
     with open("prod_dfl_specific.pkl", "wb") as f:
@@ -37,6 +37,20 @@ def GeneratePredictionSpecific(TIMESERIES, FEATURES, GROUNDTRUTH, **settings):
 
 def GeneratePrediction(TIMESERIES, FEATURES, GROUNDTRUTH, MODEL_GRID):
 
+    dfl = []
+    gtl = []
+    for i in range(len(TIMESERIES)):
+        df = ReadAndProcess(TIMESERIES[i])
+        gt = LoadingGroundTruth(df, GROUNDTRUTH[i])
+        dfl.append(df)
+        gtl.append(gt)
+
+    with open("prod_dfl.pkl", "wb") as f:
+        pickle.dump(dfl, f)
+
+    with open("prod_gtl.pkl", "wb") as f:
+        pickle.dump(gtl, f)
+
     # len(ParameterGrid(param_grid)) = 20
     for p_idx,params in enumerate(ParameterGrid(MODEL_GRID)):
         #excl_radius has to be larger than neighbours
@@ -47,31 +61,19 @@ def GeneratePrediction(TIMESERIES, FEATURES, GROUNDTRUTH, MODEL_GRID):
         # cps = prediction of all s features of 1 video 
         # cpsl = prediction for s features and l videos
         cpsl=[]
-        dfl=[]
-        gtl=[]
         for i in range(len(TIMESERIES)):
-            df=ReadAndProcess(TIMESERIES[i])
-            gt=LoadingGroundTruth(df,GROUNDTRUTH[i])
-            cp_flatten,cps,clasp=ClaspGenerate(df,list(range(len(FEATURES))),p_idx,i, **params)
+
+            cp_flatten,cps,clasp=ClaspGenerate(dfl[i],list(range(len(FEATURES))),p_idx,i, **params)
             cpsl.append(cps)
-            dfl.append(df)
-            gtl.append(gt)
+
 
         # COMMENTED TO AVOID OVERWRITE ALREADY COMPUTED FILE
         # To compute just once, and have it already on file. uncomment only if needed.
 
         # SAVE PREDICTIONS ON FILE
         # save prediction of [20][21][98] = [param][video][feature]
-        with open("../prod_cpsl"+str(p_idx)+".pkl", "wb") as f:
+        with open("prod_cpsl_"+str(p_idx)+".pkl", "wb") as f:
             pickle.dump(cpsl, f)
-
-        # SAVE INPUT TIMESERIES DATAFRAME ON FILE
-        with open("prod_dfl.pkl", "wb") as f:
-            pickle.dump(dfl, f)
-
-        # SAVE STRETCHED GROUNDTRUTH ON FILE
-        with open("prod_gtl.pkl", "wb") as f:
-            pickle.dump(gtl, f)
 
 
 def ReadAndProcess(inputDataRaw):
