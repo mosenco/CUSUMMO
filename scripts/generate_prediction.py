@@ -109,10 +109,10 @@ def ClaspGenerate(df,feature, p_idx, v_idx,**kwargs):
       
         # per ogni array di cp di ogni singola feature
         # li unisco in un unico array. in pratica faccio un OR di tutti i cp
-        result_flatten = np.sort(np.append(result,found_cps).flatten())
+        # result_flatten = np.sort(np.append(result,found_cps).flatten())
         #potenziale bug.
         #se faccio unique() mi toglie il numero di cp in un punto e quando faccio majority voting mi si toglie
-        result_flatten = np.unique(result)
+        #result_flatten = np.unique(result)
         result.append(found_cps)
         eachclasp.append(clasp)
         
